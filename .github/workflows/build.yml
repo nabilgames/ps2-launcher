@@ -1,1 +1,24 @@
-
+name: Build launcher
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev
+    steps:
+    - name: build environment
+      run: |
+        apk add build-base git make python3 py3-pillow
+    - uses: actions/checkout@v4
+    - name: convert image
+      run: |
+        python3 tools/convert.py
+    - name: build
+      run: |
+        make
+    - name: artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: launcher
+        path: launcher.elf
